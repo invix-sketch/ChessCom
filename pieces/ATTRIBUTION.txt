@@ -1,0 +1,7 @@
+Chess piece graphics by Colin Burnett (Cburnett).
+
+Source: https://commons.wikimedia.org/wiki/Template:SVG_chess_pieces
+Files: Chess *lt45.svg (white) and Chess *dt45.svg (black), transparent background.
+
+License: multi-licensed BSD, GPL, GFDL, and Creative Commons Attribution-ShareAlike 3.0.
+These copies are unmodified.
