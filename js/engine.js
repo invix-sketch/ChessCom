@@ -50,7 +50,7 @@ export class Engine {
 
       const timeout = setTimeout(() => {
         reject(new Error("Stockfish did not start"));
-      }, 20000);
+      }, 60000);
 
       this.worker.onerror = (event) => {
         clearTimeout(timeout);
@@ -71,6 +71,15 @@ export class Engine {
       };
 
       this.send("uci");
+    });
+
+    this.ready = this.ready.catch((err) => {
+      this.ready = null;
+      if (this.worker) {
+        this.worker.terminate();
+        this.worker = null;
+      }
+      throw err;
     });
 
     return this.ready;

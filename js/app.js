@@ -44,7 +44,45 @@ const state = {
 
 function currentElo() {
   const value = Number(slider.value);
-  return Math.min(ELO_MAX, Math.max(ELO_MIN, value));
+  if (!Number.isFinite(value)) return 1500;
+  return Math.min(ELO_MAX, Math.max(ELO_MIN, Math.round(value)));
+}
+
+function setElo(value) {
+  const elo = Math.min(ELO_MAX, Math.max(ELO_MIN, Math.round(value)));
+  slider.value = String(elo);
+  eloReadout.textContent = String(elo);
+}
+
+function eloFromPointer(clientX) {
+  const rect = slider.getBoundingClientRect();
+  const thumb = 28;
+  const usable = Math.max(1, rect.width - thumb);
+  const x = Math.min(usable, Math.max(0, clientX - rect.left - thumb / 2));
+  return ELO_MIN + (x / usable) * (ELO_MAX - ELO_MIN);
+}
+
+let sliding = false;
+
+function onSliderPointerDown(event) {
+  sliding = true;
+  slider.setPointerCapture(event.pointerId);
+  setElo(eloFromPointer(event.clientX));
+  event.preventDefault();
+}
+
+function onSliderPointerMove(event) {
+  if (!sliding) return;
+  setElo(eloFromPointer(event.clientX));
+  event.preventDefault();
+}
+
+function onSliderPointerUp(event) {
+  if (!sliding) return;
+  sliding = false;
+  if (slider.hasPointerCapture?.(event.pointerId)) {
+    slider.releasePointerCapture(event.pointerId);
+  }
 }
 
 function showHome() {
@@ -487,6 +525,13 @@ function onPointerUp(event) {
 slider.addEventListener("input", () => {
   eloReadout.textContent = String(currentElo());
 });
+slider.addEventListener("change", () => {
+  eloReadout.textContent = String(currentElo());
+});
+slider.addEventListener("pointerdown", onSliderPointerDown);
+slider.addEventListener("pointermove", onSliderPointerMove);
+slider.addEventListener("pointerup", onSliderPointerUp);
+slider.addEventListener("pointercancel", onSliderPointerUp);
 
 playBtn.addEventListener("click", startGame);
 document.getElementById("home-btn").addEventListener("click", showHome);
